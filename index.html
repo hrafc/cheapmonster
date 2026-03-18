@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Můj e-shop</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: white;
+      min-height: 100vh;
+    }
+
+    header {
+      background: rgba(0,0,0,0.25);
+      padding: 25px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+      color: #38bdf8;
+    }
+
+    header p {
+      color: #cbd5e1;
+      margin-bottom: 15px;
+    }
+
+    .search-box {
+      max-width: 450px;
+      margin: 0 auto;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 15px;
+      border: none;
+      border-radius: 12px;
+      outline: none;
+      font-size: 1rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 20px;
+      padding: 20px;
+      max-width: 1400px;
+      margin: auto;
+    }
+
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+    }
+
+    .product {
+      background: rgba(255,255,255,0.08);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+      transition: transform 0.2s, box-shadow 0.2s;
+      backdrop-filter: blur(8px);
+    }
+
+    .product:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 14px 30px rgba(0,0,0,0.35);
+    }
+
+    .product img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .product-content {
+      padding: 15px;
+    }
+
+    .product h2 {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+      color: #f8fafc;
+    }
+
+    .product p {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+      min-height: 40px;
+    }
+
+    .price {
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #22c55e;
+      margin-bottom: 12px;
+    }
+
+    .product button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+      font-weight: bold;
+    }
+
+    .product button:hover {
+      opacity: 0.9;
+      transform: scale(1.02);
+    }
+
+    .cart {
+      background: rgba(255,255,255,0.08);
+      border-radius: 18px;
+      padding: 20px;
+      height: fit-content;
+      position: sticky;
+      top: 120px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+      backdrop-filter: blur(8px);
+    }
+
+    .cart h2 {
+      margin-bottom: 15px;
+      color: #facc15;
+    }
+
+    .cart-items {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 15px;
+      max-height: 400px;
+      overflow-y: auto;
+      padding-right: 5px;
+    }
+
+    .cart-item {
+      background: rgba(255,255,255,0.08);
+      padding: 12px;
+      border-radius: 12px;
+    }
+
+    .cart-item h3 {
+      font-size: 1rem;
+      margin-bottom: 5px;
+    }
+
+    .cart-item p {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    .cart-item button {
+      background: #ef4444;
+      color: white;
+      border: none;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .cart-total {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-bottom: 12px;
+      color: #22c55e;
+    }
+
+    .cart-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .clear-btn,
+    .order-btn {
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: bold;
+      color: white;
+    }
+
+    .clear-btn {
+      background: #ef4444;
+    }
+
+    .order-btn {
+      background: #22c55e;
+    }
+
+    .empty {
+      color: #94a3b8;
+      font-style: italic;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #94a3b8;
+    }
+
+    @media (max-width: 950px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .cart {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🛒 Můj e-shop</h1>
+    <p>Vítej v mém vlastním online obchodě</p>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Hledej produkt..." />
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="products" id="products"></section>
+
+    <aside class="cart">
+      <h2>🧺 Košík</h2>
+      <div class="cart-items" id="cartItems"></div>
+      <div class="cart-total" id="cartTotal">Celkem: 0 Kč</div>
+      <div class="cart-actions">
+        <button class="order-btn" onclick="finishOrder()">Dokončit objednávku</button>
+        <button class="clear-btn" onclick="clearCart()">Vymazat košík</button>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    © 2026 Můj e-shop | Vytvořeno v HTML, CSS a JavaScriptu
+  </footer>
+
+  <script>
+    const products = [
+      {
+        id: 1,
+        name: "Gaming Myš",
+        description: "Rychlá herní myš s RGB podsvícením.",
+        price: 799,
+        image: "https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        id: 2,
+        name: "Mechanická Klávesnice",
+        description: "Parádní klávesnice pro hraní i psaní.",
+        price: 1599,
+        image: "https://images.unsplash.com/photo-1511467687858-23d96c32e4ae?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        id: 3,
+        name: "Herní Sluchátka",
+        description: "Kvalitní zvuk a pohodlí na dlouhé hraní.",
+        price: 1299,
+        image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        id: 4,
+        name: "Mikina",
+        description: "Stylová mikina do školy i ven.",
+        price: 999,
+        image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        id: 5,
+        name: "Mobilní Kryt",
+        description: "Pevný kryt s moderním designem.",
+        price: 299,
+        image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        id: 6,
+        name: "LED Pásek",
+        description: "Barevné osvětlení do pokoje.",
+        price: 449,
+        image: "https://images.unsplash.com/photo-1550985616-10810253b84d?auto=format&fit=crop&w=800&q=80"
+      }
+    ];
+
+    let cart = JSON.parse(localStorage.getItem("eshop_cart")) || [];
+
+    const productsContainer = document.getElementById("products");
+    const cartItemsContainer = document.getElementById("cartItems");
+    const cartTotal = document.getElementById("cartTotal");
+    const searchInput = document.getElementById("searchInput");
+
+    function renderProducts(filter = "") {
+      productsContainer.innerHTML = "";
+
+      const filteredProducts = products.filter(product =>
+        product.name.toLowerCase().includes(filter.toLowerCase()) ||
+        product.description.toLowerCase().includes(filter.toLowerCase())
+      );
+
+      if (filteredProducts.length === 0) {
+        productsContainer.innerHTML = "<p>Žádné produkty nebyly nalezeny.</p>";
+        return;
+      }
+
+      filteredProducts.forEach(product => {
+        const productCard = document.createElement("div");
+        productCard.className = "product";
+
+        productCard.innerHTML = `
+          <img src="${product.image}" alt="${product.name}">
+          <div class="product-content">
+            <h2>${product.name}</h2>
+            <p>${product.description}</p>
+            <div class="price">${product.price} Kč</div>
+            <button onclick="addToCart(${product.id})">Přidat do košíku</button>
+          </div>
+        `;
+
+        productsContainer.appendChild(productCard);
+      });
+    }
+
+    function addToCart(productId) {
+      const product = products.find(p => p.id === productId);
+      cart.push(product);
+      saveCart();
+      renderCart();
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      saveCart();
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      saveCart();
+      renderCart();
+    }
+
+    function saveCart() {
+      localStorage.setItem("eshop_cart", JSON.stringify(cart));
+    }
+
+    function renderCart() {
+      cartItemsContainer.innerHTML = "";
+
+      if (cart.length === 0) {
+        cartItemsContainer.innerHTML = '<p class="empty">Košík je prázdný.</p>';
+        cartTotal.textContent = "Celkem: 0 Kč";
+        return;
+      }
+
+      let total = 0;
+
+      cart.forEach((item, index) => {
+        total += item.price;
+
+        const cartItem = document.createElement("div");
+        cartItem.className = "cart-item";
+        cartItem.innerHTML = `
+          <h3>${item.name}</h3>
+          <p>${item.price} Kč</p>
+          <button onclick="removeFromCart(${index})">Odebrat</button>
+        `;
+        cartItemsContainer.appendChild(cartItem);
+      });
+
+      cartTotal.textContent = `Celkem: ${total} Kč`;
+    }
+
+    function finishOrder() {
+      if (cart.length === 0) {
+        alert("Košík je prázdný!");
+        return;
+      }
+
+      let total = cart.reduce((sum, item) => sum + item.price, 0);
+      alert("Objednávka dokončena! Celková cena je " + total + " Kč.");
+      clearCart();
+    }
+
+    searchInput.addEventListener("input", (e) => {
+      renderProducts(e.target.value);
+    });
+
+    renderProducts();
+    renderCart();
+  </script>
+
+</body>
+</html>
